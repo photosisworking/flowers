@@ -6,6 +6,8 @@ export default function Page() {
     [pin, type] = useState(""),
     [msg, say] = useState(""),
     [mute, toggle] = useState(false);
+  const [retry, setRetry] = useState(false);
+  const retryMusic = useRef(() => {});
   const [messages, setMessages] = useState<string[]>([]);
   const [pair, setPair] = useState(0);
   const [explore, change] = useState(false);
@@ -68,23 +70,19 @@ export default function Page() {
       root = frame.current!;
     let active = true;
     async function init() {
-      const [lib, words, music] = await Promise.all([
+      const sound = s.audioEnabled;
+      if (sound) {
+        a.preload = "auto";
+        a.src = "/api/audio";
+        a.load();
+      }
+      const [lib, words] = await Promise.all([
         import("./garden"),
         fetch("/api/messages").then((r) => r.json()),
-        s.audioEnabled
-          ? fetch("/api/audio", { headers: { Range: "bytes=0-1" } }).catch(
-              () => null,
-            )
-          : null,
       ]);
       if (!active) return;
       setMessages(words.slice(0, 200));
       setPair(Math.floor(Math.random() * 100));
-      const sound = !!music?.ok;
-      if (sound) {
-        a.src = "/api/audio";
-        a.preload = "auto";
-      }
       let g: ReturnType<typeof lib.garden> | undefined;
       try {
         controls.current = g = lib.garden(el, words, change);
@@ -95,16 +93,30 @@ export default function Page() {
         t = 0,
         last = 0,
         done = false,
-        running = false;
+        running = false,
+        reduced = false,
+        attempt = 0;
+      function startMusic() {
+        const token = ++attempt;
+        setRetry(false);
+        if (a.error) a.load();
+        if (a.readyState || t > 0) a.currentTime = s.audioStartTime + t;
+        a.volume = s.volume;
+        a.play().catch(() => {
+          if (active && token === attempt && !document.hidden && !done)
+            setRetry(true);
+        });
+      }
+      retryMusic.current = startMusic;
       function draw(now: number) {
         if (!active) return;
         if (!document.hidden && running) {
           if (!done && t < s.animationDuration) {
-            if (sound && !a.paused && !a.error)
-              t = Math.max(0, a.currentTime - s.audioStartTime);
+            if (sound && !a.paused && !a.error && a.readyState >= 2 && !a.ended)
+              t = Math.max(t, a.currentTime - s.audioStartTime);
             else t += Math.max(0, now - last) / 1000;
           }
-          const p = Math.min(60, (t * 60) / s.animationDuration);
+          const p = reduced ? 60 : Math.min(60, (t * 60) / s.animationDuration);
           g?.render(p, now);
 
           root.style.setProperty(
@@ -126,9 +138,10 @@ export default function Page() {
             "--note",
             String(Math.max(0, Math.min(1, (p - 46) / 6))),
           );
-          if (p >= 60 && !done) {
+          if (t >= s.animationDuration && !done) {
             done = true;
             a.pause();
+            setRetry(false);
             set("done");
           }
         }
@@ -137,9 +150,9 @@ export default function Page() {
       }
       function visibility() {
         last = performance.now();
-        if (document.hidden) a.pause();
+        if (document.hidden) { ++attempt; a.pause(); }
         else if (sound && running && !done && !a.ended)
-          a.play().catch(() => {});
+          startMusic();
       }
       document.addEventListener("visibilitychange", visibility);
       play.current = () => {
@@ -148,17 +161,14 @@ export default function Page() {
 
         root.style.setProperty("--pull", "0");
         controls.current?.leave();
-        t = matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? s.animationDuration
-          : 0;
+        reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        t = 0;
         last = performance.now();
         running = true;
         done = false;
-        set("playing");
+        set(reduced ? "done" : "playing");
         if (sound) {
-          a.currentTime = s.audioStartTime;
-          a.volume = 0;
-          a.play().catch(() => {});
+          startMusic();
         }
         id = requestAnimationFrame(draw);
       };
@@ -223,10 +233,19 @@ export default function Page() {
             audio.current?.getAttribute("src") && (
               <button
                 className="mute"
-                onClick={() => toggle(!mute)}
-                aria-label={mute ? "Unmute" : "Mute"}
+                onClick={() => {
+                  if (retry) {
+                    toggle(false);
+                    audio.current!.muted = false;
+                    retryMusic.current();
+                  } else {
+                    audio.current!.muted = !mute;
+                    toggle(!mute);
+                  }
+                }}
+                aria-label={retry ? "Play music" : mute ? "Unmute" : "Mute"}
               >
-                {mute ? "♩ ×" : "♫"}
+                {retry ? "Play music" : mute ? "♩ ×" : "♫"}
               </button>
             )}
           {!explore && (
