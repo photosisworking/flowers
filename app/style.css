@@ -1,0 +1,292 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: black;
+  color: #ffeef3;
+  font:
+    22px "Cormorant Garamond",
+    serif;
+}
+main {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(
+    ellipse at center,
+    #210b18 0%,
+    #080308 54%,
+    black 85%
+  );
+  text-align: center;
+  --pull: 0;
+}
+.dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.36;
+  background-image:
+    radial-gradient(1px 1px at 19% 34%, pink, transparent),
+    radial-gradient(1.4px 1.4px at 77% 28%, white, transparent),
+    radial-gradient(1px 1px at 54% 77%, pink, transparent);
+  background-size:
+    131px 187px,
+    203px 251px,
+    113px 137px;
+}
+form {
+  position: relative;
+  width: min(92vw, 520px);
+}
+h1,
+footer,
+.begin {
+  font:
+    clamp(44px, 12vw, 86px) Parisienne,
+    cursive;
+  text-shadow: 0 0 40px #ff659b66;
+  margin: 28px 0;
+}
+span {
+  display: inline-block;
+  animation: pulse 2s infinite;
+  color: #ff97b6;
+}
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  color: pink;
+}
+.ornament:after,
+.ornament:before {
+  content: "";
+  width: 74px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e499ab);
+}
+.ornament:after {
+  transform: rotate(180deg);
+}
+p {
+  color: #e3bbcb;
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+label {
+  display: block;
+  position: relative;
+  width: 200px;
+  margin: 20px auto 34px;
+  padding: 8px;
+  border-bottom: 1px solid #ffc6d455;
+}
+label:focus-within {
+  border-color: pink;
+}
+b {
+  display: inline-block;
+  width: 42px;
+  color: #ffcade;
+  font: 22px Arial;
+}
+input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  font-size: 20px;
+  cursor: text;
+}
+button {
+  cursor: pointer;
+  background: #ffcadb;
+  color: #310d20;
+  border: 0;
+  padding: 12px 41px;
+  border-radius: 40px;
+  font: inherit;
+  box-shadow: 0 0 40px #ff58802b;
+}
+button:disabled {
+  opacity: 0.76;
+}
+p[role] {
+  position: absolute;
+  width: 100%;
+}
+canvas,
+.still {
+  position: absolute;
+  pointer-events: none;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  pointer-events: auto;
+  filter: drop-shadow(0 0 5px #ff77aa50);
+}
+
+.begin,
+.mute,
+.replay {
+  background: none;
+  color: pink;
+  position: absolute;
+  box-shadow: none;
+  font-size: 34px;
+}
+.mute,
+.replay {
+  right: 5px;
+  padding: 12px;
+  font-size: 26px;
+}
+.mute {
+  top: 4%;
+}
+.replay {
+  bottom: 3%;
+}
+footer {
+  position: absolute;
+  pointer-events: none;
+  bottom: 3%;
+  font-size: min(5vw, 3.4vh);
+  line-height: 1.22;
+  margin: 0;
+  opacity: var(--note, 0);
+}
+em {
+  color: #ffb7cf;
+}
+.still {
+  display: none;
+}
+.fallback .still {
+  display: block;
+  color: pink;
+  font-size: 12vw;
+  opacity: var(--pull);
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.13);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  width: 100%;
+  transform: none;
+}
+main {
+  isolation: isolate;
+}
+
+footer {
+  bottom: calc(8% + env(safe-area-inset-bottom));
+  font-size: min(5vw, 3.05dvh);
+  line-height: 1.16;
+}
+nav {
+  position: absolute;
+  bottom: max(1.5%, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+nav button,
+.mute {
+  box-shadow: none;
+  border: 1px solid #ffa3c04d;
+  background: #170914a8;
+  color: #ffd8e5;
+  font: 15px Georgia;
+  padding: 9px 15px;
+}
+nav button:last-child {
+  font: 20px Arial;
+  padding: 5px 10px;
+}
+button:hover {
+  border-color: #ffabc6;
+}
+.mute {
+  right: 14px;
+  top: max(15px, env(safe-area-inset-top));
+}
+.exploring canvas {
+  filter: none;
+}
+.intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}
+.intro .begin {
+  position: static;
+  margin: 0;
+  font-size: 28px;
+}
+
+footer {
+  width: min(92vw, 780px);
+  bottom: calc(max(63px, 9dvh) + env(safe-area-inset-bottom));
+  font:
+    500 clamp(17px, min(5vw, 3.2dvh), 31px)/1.12 "Cormorant Garamond",
+    serif;
+  text-wrap: balance;
+}
+footer em {
+  display: block;
+  font:
+    clamp(18px, min(5.5vw, 3.6dvh), 34px)/1.15 Parisienne,
+    cursive;
+  margin-top: 0.4em;
+}
+nav {
+  white-space: nowrap;
+  gap: 7px;
+}
+@media (max-height: 530px) {
+  footer {
+    font-size: 15px;
+    bottom: 46px;
+    width: 96vw;
+  }
+  footer em {
+    font-size: 17px;
+    margin-top: 3px;
+  }
+  nav button,
+  nav button:last-child {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+}
+@media (max-width: 370px) {
+  nav button {
+    padding: 9px;
+    font-size: 14px;
+  }
+}
